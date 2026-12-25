@@ -1,0 +1,122 @@
+dataset: Berlin
+dataset_root: ./data/Berlin
+save_root: ./outputs/full/Berlin/checkpoints
+seed: 6
+gpu_id: '0'
+num_workers: 0
+use_val: false
+evidence:
+  budget_prior:
+    0: [0.84, 0.45, 0.16]
+    1: [0.55, 0.7, 0.42]
+    2: [0.48, 0.72, 0.74]
+    3: [0.84, 0.5, 0.14]
+    4: [0.72, 0.5, 0.25]
+    5: [0.7, 0.72, 0.36]
+    6: [0.48, 0.78, 0.7]
+    7: [0.82, 0.5, 0.38]
+sage:
+  temperature: 10.0
+  spec_tokens: 32
+  token_grid: 5
+  token_depth: 3
+  memory_depth: 2
+  evidence_dropout: 0.12
+  budget_residual_scale: 0.35
+model:
+  dim: 192
+  d_state: 24
+  d_conv: 4
+  expand: 2
+  dropout: 0.15
+  hard_classes: [1, 2, 3, 4, 5, 6]
+  major_classes: [0, 7]
+  hard_pairs:
+    0: [3, 5]
+    1: [2, 6]
+    2: [1, 6]
+    3: [0, 4, 5]
+    4: [3, 5, 7]
+    5: [3, 4, 0]
+    6: [1, 2]
+    7: [4, 0]
+  hard_margin: 0.14
+  protect_margin: 0.55
+  label_smoothing: 0.04
+  evidence_smoothing: 0.02
+  corr_temperature: 0.72
+train:
+  epochs: 70
+  lr: 0.0001
+  batch_size: 96
+  weight_decay: 0.0005
+  amp: false
+  warmup_epochs: 4
+  min_lr_ratio: 0.05
+  grad_clip: 0.5
+  early_stop_patience: 4
+  loss_weights:
+    cls: 1.0
+    base: 0.04
+    evidence: 0.18
+    typed_logits: 0.035
+    hard_margin: 0.04
+    major_protect: 0.18
+    budget_prior: 0.035
+    budget_diversity: 0.06
+    budget_entropy: 0.01
+    type_orth: 0.015
+    task_kd: 0.025
+    task_evidence_kd: 0.018
+    task_margin: 0.06
+    task_rel: 0.0
+  distill_ramp_epochs: 2
+  task_start_epoch: 1
+  task_ramp_epochs: 2
+  task_kd_temperature: 2.0
+  task_teacher_temperature: 1.0
+  task_teacher_min_target_prob: 0.35
+  task_teacher_min_reliability: 1.0e-05
+  task_student_conf: 0.92
+  task_student_margin: 0.65
+  task_target_keep: 0.25
+  task_min_keep: 0.0
+  task_hard_margin: 0.3
+  task_label_power: 1.0
+  task_margin_power: 0.5
+  task_entropy_power: 0.5
+  task_weakness_boost: 1.2
+preparation:
+  cache:
+    split: train
+    device: cuda:0
+    batch_size: 16
+    num_workers: 0
+    img_size: 33
+    patch_size: 2
+    pca_components: 30
+    pca_fit: train
+    pca_fit_samples: 0
+    max_samples: 0
+    spat_pool: concat
+    seed: 6
+  teacher_bank:
+    seed: 6
+    epochs: 80
+    batch_size: 128
+    lr: 0.0008
+    weight_decay: 0.001
+    dropout: 0.1
+    hidden: 0
+    label_smoothing: 0.03
+    topk_hard: 2
+  student_bank:
+    epochs: 5
+    batch_size: 96
+    num_workers: 0
+    lr: 0.0001
+    weight_decay: 0.0005
+  dataset:
+    spatial_block: 32
+    conf_threshold: 0.9
+    margin_threshold: 0.45
